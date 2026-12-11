@@ -1,0 +1,15 @@
+{
+  "checks": [
+    {
+      "id": "config-json",
+      "cmd": "node -e \"for (const f of ['.claude-plugin/plugin.json','config/contracts.json','config/control-catalog.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))\"",
+      "dir": ".",
+      "reads": [
+        ".claude-plugin/plugin.json",
+        "config/contracts.json",
+        "config/control-catalog.json"
+      ]
+    }
+  ],
+  "workspaces": []
+}
