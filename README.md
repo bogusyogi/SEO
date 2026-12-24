@@ -12,24 +12,23 @@ Technical crawling and on-page evidence; GSC Search Analytics/inspection; GA4 or
 traffic, period-level users, key events and revenue; Bing reads and paginated per-URL
 backlinks; provider-scoped rank/backlink snapshot comparisons; site policy; scheduled
 read jobs with durable retries; evidence-based reports; reviewed repository-file changes
-with idempotency, deployed-text verification and conflict-safe rollback. Site-scoped
-GSC rank histories, multi-page Bing backlinks and TLS SMTP report delivery use the
+with idempotent apply, deployed-text verification, conflict checks and a reverse PR for rollback. TLS SMTP report delivery uses the
 same independent runtime. Controlled DataForSEO
 SERPs are an optional explicit-budget lane, not a requirement.
 
-Optional restored Banana image helpers and HTML/PDF reporting are included. Unlighthouse
-and SEOmator can be invoked as separately installed scanners. Paid providers and external
-agent frameworks are optional. No credential, live schedule, paid call, public post or
-site deployment is enabled by cloning/installing the package.
+Optional restored Banana image helpers are included. HTML/PDF reports come from
+`scripts/google_report.py`, which needs `weasyprint` and runs as its own script, not through
+`seo.py`. Unlighthouse and SEOmator can be invoked as separately installed scanners. Paid
+providers and external agent frameworks are optional. New integrations are disabled until configured.
 
-## Transcript-derived acquisition methods
+## Acquisition methods
 
 Search workflows now cover [free tools](references/tool-led-growth.md),
 [AI citation-source opportunities](references/ai-search-2026.md),
 [Google social/video discovery](references/google.md), plus
 [product demonstrations, evergreen affiliates, curated listings & journalist research](references/off-page.md).
 Reuse existing [operations](references/operations.md) for evidence, approval, deployment & outcomes.
-[Transcript review](docs/TRANSCRIPT-REVIEW-2026-10-06.md) records sources & dispositions.
+[Review record](docs/TRANSCRIPT-REVIEW-2026-10-06.md) records sources & dispositions.
 These are independent methods; no host framework or extra scheduler is required.
 
 ## Portfolio maintenance
@@ -38,16 +37,12 @@ These are independent methods; no host framework or extra scheduler is required.
 `seo.py workflow` connects the existing intervention ledger, content queue and selected
 agent host into a resumable check/prepare/approve/apply/verify/follow-up loop. GitHub-backed
 sites can publish up to ten reviewed source files and staged media in one PR, qualify the exact
-commit's deployment and prepare a scoped reverse PR. Later page-scoped GSC checks are
-actual durable jobs, not just suggested dates. Missing measurement blocks dependent
-decisions, not unrelated sites or independently verifiable technical work.
+commit's deployment and prepare a scoped reverse PR.
 
 Start with [portfolio workflow](docs/PORTFOLIO-WORKFLOW.md). Host execution, standing
-approval, repository submission and production merge are independently configured and
-off by default. SellRight is a backend provider used by RightApps/RightSites, not
-an SEO publishing API. Direct SellRight writes are prohibited, and the old backend
-adapter has been removed. Site content changes must use the site's verified ownership
-and normal publishing/deployment route; no SellRight development is an SEO prerequisite.
+approval, repository submission and production merge are separate steps; the reverse PR
+still needs its own merge. Site content changes must use the site's verified ownership
+and normal publishing/deployment route.
 
 See [migration coverage](docs/MIGRATION-COVERAGE.md) for original skill lineage,
 [Codex host](docs/CODEX-HOST.md) for the optional proposal adapter, and
@@ -69,7 +64,7 @@ runs, content policy, examples and scope limitations.
 ## Plugin installation
 
 **Claude Code:** add this repository as a marketplace, then install `seo@bogusyogi-seo`.
-For a local checkout, the marketplace source is the absolute SEO directory. Pin a reviewed release or commit when installing; native host installation
+For a local checkout, the marketplace source is the absolute SEO directory. Pin a reviewed commit when installing (the repository has no releases or tags); native host installation
 is distinct from authenticated access to your properties.
 
 ```text
@@ -93,15 +88,15 @@ reports, rank changes and backlink changes. Publication remains an explicitly au
 CLI/host action, not an automatically trusted MCP write tool.
 
 Plugin launchers use `python3`; on a Windows host that only exposes `python` or `py -3`,
-override the MCP command in that host to the installed interpreter. The core CLI and
-tests work with Python 3.10+; no framework-specific runtime is needed.
+override the MCP command in that host to the installed interpreter. No framework-specific
+runtime is needed. The core needs Python 3.10+.
 
 ## State and compatibility
 
 New per-site state is `.seo/`. Historical `.legion/seo/` is read only as a backwards
 compatibility location, never as a dependency. `seo.py migrate-state --root SITE` copies
-and verifies it while preserving the original. Plugin updates never delete project
-state. Google config migrates by new writes into `~/.config/seo` with legacy read fallback.
+and verifies it while preserving the original. Google config migrates by new writes into
+`~/.config/seo` with a read fallback to the older `~/.config/claude-seo`.
 
 ## Verify
 
@@ -116,10 +111,15 @@ Tests cover deterministic and mocked integration behavior. Live-provider access,
 live deployment qualification, scheduler activation and search outcomes are
 separate qualification. This is not a claim that every site is already on autopilot.
 
-Origin: extracted from `Orthic-Labs/legion` at
-`a4eaaa223c284ab81641c4283903648a2a8c1f14`. The original source-use license is retained
-in [LICENSE](LICENSE); inherited third-party components keep their licenses. See
-[notices](docs/THIRD_PARTY_NOTICES.md) and [donor review](docs/DONOR-REVIEW.md).
+Origin: copied from `Orthic-Labs/legion` at
+`a4eaaa223c284ab81641c4283903648a2a8c1f14`. This is an extraction, not a GitHub fork: the
+history starts at the extraction commit. It includes material derived from
+AgriciDaniel/claude-seo (MIT, copyright 2026 agricidaniel); that notice is kept in
+[licenses/claude-seo-MIT.txt](licenses/claude-seo-MIT.txt).
+
+Licence: Orthic Labs Source Use License v1.0, effective July 26, 2026, copyright © 2026
+Damned Ventures LLC. Source available, not open source; see [LICENSE](LICENSE). Inherited
+third-party components keep their own licenses. See [notices](docs/THIRD_PARTY_NOTICES.md) and [donor review](docs/DONOR-REVIEW.md).
 
 See [operational integration](docs/INTEGRATIONS.md) for the publication, SMTP, SERP and history
 contracts, and [PR reconciliation](docs/RECONCILIATION-2026-09-17.md) for the disposition
