@@ -66,8 +66,13 @@ class StandaloneRepairs(unittest.TestCase):
 
     def test_no_legion_needed_for_cli_from_unrelated_directory(self):
         with tempfile.TemporaryDirectory() as td:
-            run=subprocess.run([sys.executable,str(ROOT/'seo.py'),'--help'],cwd=td,capture_output=True,text=True)
-            self.assertEqual(run.returncode,0,run.stderr);self.assertIn('standalone',run.stdout)
+            for encoding in ('utf-8', 'cp1252'):
+                with self.subTest(encoding=encoding):
+                    run = subprocess.run([sys.executable, str(ROOT / 'seo.py'), '--help'],
+                                         cwd=td, capture_output=True, encoding='utf-8', timeout=20,
+                                         env={**os.environ, 'PYTHONIOENCODING': encoding})
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    self.assertIn('standalone', run.stdout)
 
     def test_new_state_is_seo_not_legion(self):
         with tempfile.TemporaryDirectory() as td:
