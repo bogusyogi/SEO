@@ -1,0 +1,21 @@
+[[check]]
+id = "config-json"
+cmd = "node -e \"for (const f of ['.claude-plugin/plugin.json','.codex-plugin/plugin.json','config/contracts.json','config/control-catalog.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))\""
+reads = [".claude-plugin", ".codex-plugin", "config"]
+
+[[check]]
+id = "seo-tests"
+cmd = "uv run --no-project --python 3.13 python -B -X utf8 -m unittest discover -s tests -p test_*.py -v"
+
+[[check]]
+id = "seo-closure"
+cmd = "uv run --no-project --python 3.13 python -B -X utf8 scripts/seo_closure.py --json"
+
+[[check]]
+id = "seo-compile"
+cmd = "uv run --no-project --python 3.13 python -X utf8 -m compileall -q scripts hooks extensions seo.py"
+
+[[check]]
+id = "seo-clean-archive"
+reads_commit = true
+cmd = "uv run --no-project --python 3.13 python -B -X utf8 scripts/qualify_package.py"

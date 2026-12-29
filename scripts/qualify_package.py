@@ -4,6 +4,7 @@ from __future__ import annotations
 import ast
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -45,11 +46,23 @@ def validate_discovery(inventory, site):
     assert inventory.get('roots') == expected, (inventory.get('roots'), expected)
 
 
+def archive_revision(env):
+    if 'GATE_COMMIT' not in env:
+        return 'HEAD'
+    revision = env['GATE_COMMIT']
+    if not re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})', revision):
+        raise ValueError('expected a full Gate revision')
+    return revision
+
+
 def main():
+    if not __debug__:
+        raise RuntimeError('archive qualification requires Python assertions')
+    revision = archive_revision(os.environ)
     with tempfile.TemporaryDirectory() as directory:
         temp = Path(directory)
         archive = temp / 'source.zip'
-        subprocess.run(['git', '-C', str(ROOT), 'archive', '--format=zip', 'HEAD', '-o', str(archive)], check=True)
+        subprocess.run(['git', '-C', str(ROOT), 'archive', '--format=zip', revision, '-o', str(archive)], check=True)
         installed = temp / 'installed'; installed.mkdir()
         with zipfile.ZipFile(archive) as source:
             source.extractall(installed)
@@ -82,7 +95,7 @@ def main():
         assert workflow['status'] == 'disabled'
         assert (site / '.seo/site.yaml').exists() and not (site / '.legion').exists()
         assert not (installed / '.seo').exists()
-    print(json.dumps({'status': 'pass', 'archive': 'HEAD', 'legion_required': False,
+    print(json.dumps({'status': 'pass', 'archive': revision, 'legion_required': False,
                       'sdks_installed': False, 'network_or_credentials_used': False}))
     return 0
 

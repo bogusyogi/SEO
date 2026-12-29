@@ -349,6 +349,24 @@ class HostTests(unittest.TestCase):
     def test_output_cap_is_enforced(self):
         with self.assertRaises(ValueError):self.invoke("print('x'*3000000)")
 
+    def test_output_cap_covers_both_streams_without_spooling(self):
+        # Stay below the individual limit on both streams, above their joint limit.
+        with self.assertRaisesRegex(ValueError, 'exceeds'):
+            self.invoke("import sys;sys.stderr.write('e'*1200000);sys.stdout.write('x'*1200000)")
+
+    def test_transport_keeps_request_and_diagnostics_off_disk(self):
+        # Observe the transport from the real child while its handles are open.
+        script = ("import sys,json,tempfile,pathlib; data=json.load(sys.stdin); "
+                  "sys.stderr.write('private diagnostic'); sys.stderr.flush(); "
+                  "print(json.dumps({'spooled': any(pathlib.Path(tempfile.gettempdir()).glob('seo-agent-*/request.json'))}))")
+        with patch.dict(os.environ, {'TMP':str(self.root),'TEMP':str(self.root),'TMPDIR':str(self.root)}):
+            previous = tempfile.tempdir
+            try:
+                tempfile.tempdir = str(self.root)
+                self.assertEqual(self.invoke(script), {'spooled': False})
+            finally:
+                tempfile.tempdir = previous
+
     def test_host_not_invoked_without_operator_argv_authority(self):
         with self.assertRaises(ValueError):agent_host.invoke(self.root,{'argv':['python','-c','print(1)']},{})
 

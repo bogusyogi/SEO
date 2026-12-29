@@ -100,6 +100,8 @@ and verifies it while preserving the original. Google config migrates by new wri
 
 ## Verify
 
+Run `gate preflight .` to verify config, Python discovery, closure, compilation & a clean Git archive of the selected revision. Gate uses uv with Python 3.13. The core still runs on Python 3.10. Repository closure on 3.10 needs `tomli`. For direct offline checks on a committed revision use these commands.
+
 ```sh
 python -m unittest discover -s tests -p 'test_*.py' -v
 python scripts/seo_closure.py --json
