@@ -3,7 +3,7 @@
 
 Proves repository implementation closure, not authenticated live-account availability or
 ranking outcomes. Fails closed on checklist/source drift, missing owners/scripts/tests,
-workflow packs, provider registry, contracts, qualification gates, or unwired Python CI.
+workflow packs, provider registry, contracts, qualification gates, or unwired Python checks.
 """
 from __future__ import annotations
 
@@ -67,6 +67,40 @@ def headings(path: Path) -> set[str]:
         if match:
             out.add(re.sub(r'[^a-z0-9]+', '-', match.group(1).lower()).strip('-'))
     return out
+
+
+def gate_faults(source: str) -> list[str]:
+    """Check executable, unconditional routes. Text in a comment is never a route."""
+    try:
+        import tomllib
+    except ImportError:
+        try:
+            import tomli as tomllib
+        except ImportError:
+            return ['repository qualification requires Python 3.11+ or tomli']
+    import shlex
+    try:
+        checks = tomllib.loads(source).get('check', [])
+        if not isinstance(checks, list) or not all(isinstance(row, dict) for row in checks):
+            return ['invalid standalone checks']
+        required = {
+            'seo-tests': '-B -X utf8 -m unittest discover -s tests -p test_*.py -v',
+            'seo-closure': '-B -X utf8 scripts/seo_closure.py --json',
+            'seo-compile': '-X utf8 -m compileall -q scripts hooks extensions seo.py',
+            'seo-clean-archive': '-B -X utf8 scripts/qualify_package.py',
+        }
+        faults = []
+        for name, command in required.items():
+            matches = [item for item in checks if item.get('id') == name]
+            row = matches[0] if len(matches) == 1 else {}
+            expected = ['uv', 'run', '--no-project', '--python', '3.13', 'python', *command.split()]
+            if (not isinstance(row.get('cmd'), str) or shlex.split(row['cmd']) != expected
+                    or set(row) - {'id', 'cmd', 'reads_commit'}
+                    or (name == 'seo-clean-archive' and row.get('reads_commit') is not True)):
+                faults.append(f'missing or restricted standalone check {name}')
+        return faults
+    except (ValueError, TypeError):
+        return ['invalid .gate.toml']
 
 
 def check() -> dict[str, Any]:
@@ -176,9 +210,12 @@ def check() -> dict[str, Any]:
         if 'dimensionless' not in text.lower() or 'gsc_query_v2' not in text:
             errors.append('legacy gsc_query.py does not delegate to provenance-safe v2 aggregate semantics')
 
-    test_runner = REPO_ROOT / '.github' / 'workflows' / 'ci.yml'
-    if not test_runner.exists() or 'unittest discover -s tests' not in test_runner.read_text(encoding='utf-8'):
-        errors.append('SEO Python regression suite is not wired into standalone CI')
+    try:
+        errors.extend(gate_faults((REPO_ROOT / '.gate.toml').read_text(encoding='utf-8')))
+    except OSError:
+        errors.append('missing standalone .gate.toml')
+    if (REPO_ROOT / 'gate.json').exists():
+        errors.append('retired gate.json cannot select repository checks')
     for rel in ('.codex-plugin/plugin.json', '.claude-plugin/plugin.json', 'skills/seo/SKILL.md', 'seo.py', 'LICENSE'):
         if not (SEO_ROOT / rel).exists():
             errors.append(f'standalone package component missing: {rel}')

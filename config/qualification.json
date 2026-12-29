@@ -8,7 +8,7 @@
   "repository_gates": [
     "seo_closure",
     "seo_python_tests",
-    "standalone_ci",
+    "standalone_gate",
     "third_party_notices",
     "plugin_contracts"
   ],

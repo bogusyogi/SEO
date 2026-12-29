@@ -5,7 +5,8 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'scripts'))
-from qualify_package import validate_discovery
+from qualify_package import validate_discovery, archive_revision
+from seo_closure import gate_faults
 
 
 class PackagePathTests(unittest.TestCase):
@@ -17,6 +18,22 @@ class PackagePathTests(unittest.TestCase):
         self.site.mkdir()
         (self.root / 'intermediate').mkdir()
         self.result = {'status': 'ok', 'roots': [str(self.site)]}
+
+    def test_package_checks_cannot_be_dropped_or_narrowed(self):
+        gate = Path(__file__).resolve().parents[1].joinpath('.gate.toml').read_text(encoding='utf-8')
+        self.assertEqual(gate_faults(gate), [])
+        for stale in ('', gate.replace('test_*.py', 'test_seo_kernel.py'),
+                      gate.replace('reads_commit = true', 'reads_commit = false'),
+                      gate.replace('id = "seo-tests"', 'id = "seo-tests"\nsystems = ["linux"]'),
+                      gate.replace('scripts/qualify_package.py', 'scripts/seo_closure.py')):
+            self.assertTrue(gate_faults(stale))
+
+    def test_qualification_checks_the_selected_tree_or_fails(self):
+        self.assertEqual(archive_revision({}), 'HEAD')
+        self.assertEqual(archive_revision({'GATE_COMMIT': 'a' * 40}), 'a' * 40)
+        for revision in ('', 'HEAD', 'deadbeef', 'a' * 39, '--all'):
+            with self.assertRaises(ValueError):
+                archive_revision({'GATE_COMMIT': revision})
 
     def test_canonical_root_passes(self):
         validate_discovery(self.result, self.site)
